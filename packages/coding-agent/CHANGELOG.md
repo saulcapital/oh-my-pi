@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- The browser relay no longer brings Chrome (or Brave) in front of your app when omp brings a tab forward (`bringToFront`, `Target.activateTarget`): the tab is selected in its window without focusing it.
 - Switching model presets in one omp instance no longer changes the role models (and subagent models) of sessions running elsewhere, and resuming a session restores the preset it was on ([#22741](https://github.com/can1357/oh-my-pi/pull/22741) by [@JustasMasiulis](https://github.com/JustasMasiulis)).
 - A bash command that prints binary data such as a PNG to stdout no longer attaches tiny bogus `omp-image-*.png` images to its result ([#22744](https://github.com/can1357/oh-my-pi/issues/22744))
 - `/precise` now checks for changes to running sessions, services, user data or version history before acting on a predicted follow-up.
