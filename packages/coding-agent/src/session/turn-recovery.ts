@@ -417,6 +417,8 @@ export interface TurnRecoveryHost {
 	): void;
 	waitForSessionMessagePersistence(message: AssistantMessage): Promise<void>;
 	appendSessionMessage(message: AssistantMessage): void;
+	/** Adds a hidden instruction for the next model call to active context and the session branch. */
+	appendReminder(text: string): void;
 	persistedAssistantEntryId(message: AssistantMessage): string | undefined;
 	sessionMessageAlreadyPersisted(message: AssistantMessage): boolean;
 	setModelWithProviderSessionReset(model: Model): Promise<void>;
@@ -998,6 +1000,7 @@ export class TurnRecovery {
 			model: message.model,
 			provider: message.provider,
 		});
+		// Unsaved: a context rebuild drops the failed turn this refers to.
 		this.#host.agent.appendMessage({
 			role: "developer",
 			content: [
@@ -1080,20 +1083,12 @@ export class TurnRecovery {
 			status: "continued",
 			attempt: this.#streamStallContinueCount,
 		};
-		this.#host.agent.appendMessage({
-			role: "developer",
-			content: [
-				{
-					type: "text",
-					text: prompt.render(streamStallContinueTemplate, {
-						retryCount: this.#streamStallContinueCount,
-						maxRetries: STREAM_STALL_CONTINUE_MAX_RETRIES,
-					}),
-				},
-			],
-			attribution: "agent",
-			timestamp: Date.now(),
-		});
+		this.#host.appendReminder(
+			prompt.render(streamStallContinueTemplate, {
+				retryCount: this.#streamStallContinueCount,
+				maxRetries: STREAM_STALL_CONTINUE_MAX_RETRIES,
+			}),
+		);
 		this.#host.scheduleAgentContinue({
 			source: "stream-stall-continue",
 			generation: this.#host.promptGeneration(),
@@ -1553,12 +1548,7 @@ export class TurnRecovery {
 		// in-memory-only reparent lets the empty stop resurface on reload or after
 		// a mid-retry process kill.
 		await this.#dropAssistantTurnDurably(assistantMessage);
-		this.#host.agent.appendMessage({
-			role: "developer",
-			content: [{ type: "text", text: this.#emptyStopRetryReminder() }],
-			attribution: "agent",
-			timestamp: Date.now(),
-		});
+		this.#host.appendReminder(this.#emptyStopRetryReminder());
 		logger.info("Empty-stop retry scheduled", {
 			attempt: this.#emptyStopRetryCount,
 			maxAttempts: EMPTY_STOP_MAX_RETRIES,
@@ -1661,12 +1651,7 @@ export class TurnRecovery {
 			return false;
 		}
 
-		this.#host.agent.appendMessage({
-			role: "developer",
-			content: [{ type: "text", text: this.#unexpectedStopRetryReminder() }],
-			attribution: "agent",
-			timestamp: Date.now(),
-		});
+		this.#host.appendReminder(this.#unexpectedStopRetryReminder());
 		this.#host.scheduleAgentContinue({
 			source: "unexpected-stop-retry",
 			generation: this.#host.promptGeneration(),
@@ -1847,12 +1832,7 @@ export class TurnRecovery {
 			attempt: this.#preciseCorrectionCount,
 			maxAttempts: PRECISE_MAX_CORRECTIONS,
 		});
-		this.#host.agent.appendMessage({
-			role: "developer",
-			content: [{ type: "text", text: reminder }],
-			attribution: "agent",
-			timestamp: Date.now(),
-		});
+		this.#host.appendReminder(reminder);
 		this.#host.emitNotice?.(
 			"info",
 			`Precise mode (${this.#preciseCorrectionCount}/${PRECISE_MAX_CORRECTIONS}): ${prediction}`,

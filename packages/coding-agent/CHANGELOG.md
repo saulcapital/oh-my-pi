@@ -63,6 +63,7 @@
 - `omp --cwd ""` and `omp --cwd=` now fail instead of starting a session in the launch directory ([#24538](https://github.com/can1357/oh-my-pi/issues/24538), [#25298](https://github.com/can1357/oh-my-pi/pull/25298) by [@hexwander](https://github.com/hexwander)).
 - `get_forge_items` now refreshes the repository selection when `origin` changes, for both GitHub and GitLab ([#25352](https://github.com/can1357/oh-my-pi/pull/25352) by [@eggpeat](https://github.com/eggpeat))
 - Starting without cached model lists no longer builds bundled model rows for built-in providers that have no credential until the catalog is actually read ([#25337](https://github.com/can1357/oh-my-pi/issues/25337), [#25362](https://github.com/can1357/oh-my-pi/pull/25362) by [@krishna-bairagi](https://github.com/krishna-bairagi)).
+- omp no longer ends a run without an answer when it compacts, shakes or switches models before the model has replied to a reminder to continue. `omp -p` could exit 0 when this happened ([#24949](https://github.com/can1357/oh-my-pi/pull/24949) by [@saulcapital](https://github.com/saulcapital)).
 
 ## [19.9.2] - 2027-01-01
 
